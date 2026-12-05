@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Jetzt aktualisieren</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Gerät</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Nach Geräten suchen...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Suche läuft...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>Keine kompatiblen Geräte gefunden</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Debug-Protokoll aktivieren</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Debug-Protokoll öffnen</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>Über HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Verbinde...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Suche nach Geräten...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (lädt)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Kein Gerät ausgewählt</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Offline</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Gerät nicht gefunden</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Authentifizierungs-Zeitüberschreitung</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Akku-Lesezeitüberschreitung</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Bluetooth-GATT-Fehler ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Fehler ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Über HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Schlanker Windows-11-Taskleisten-Akkumonitor für kabellose BLE-Headsets. Unterstützt JieLi-RCSP-Headsets (inkl. HATOR Hypergang 3 Wireless im 2,4-GHz-Modus) sowie Geräte mit dem standardmäßigen Bluetooth LE Battery Service (0x180F).</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Autor: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>GitHub-Repository</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Geräte</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Auswählen</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Wählen Sie ein kabelloses Gerät für die Taskleiste:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} Gerät(e) gefunden</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+</root>

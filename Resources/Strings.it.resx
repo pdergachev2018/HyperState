@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Aggiorna ora</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Cerca dispositivi...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Ricerca in corso...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>Nessun dispositivo compatibile trovato</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Avvia con Windows</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Abilita log di debug</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Apri log di debug</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>Informazioni su HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Connessione...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Ricerca dispositivi...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (in carica)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Nessun dispositivo selezionato</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Offline</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Dispositivo non trovato</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Timeout di autenticazione</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Timeout lettura batteria</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Errore Bluetooth GATT ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Errore ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Informazioni su HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versione {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Leggero indicatore di batteria nella barra delle applicazioni di Windows 11 per cuffie wireless BLE. Supporta cuffie JieLi RCSP (incluso HATOR Hypergang 3 Wireless in modalità 2,4 GHz) e dispositivi con Bluetooth LE Battery Service standard (0x180F).</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Autore: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>Repository GitHub</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Dispositivi</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Seleziona</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Seleziona un dispositivo wireless da mostrare sulla barra delle applicazioni:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} dispositivo/i trovato/i</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Attivo</value>
+  </data>
+</root>

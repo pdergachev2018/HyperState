@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>今すぐ更新</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>デバイスを検索...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>検索中...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>対応デバイスが見つかりません</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Windows 起動時に実行</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>デバッグログを有効にする</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>デバッグログを開く</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>HyperState について</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: 接続中...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: デバイスを検索中...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (充電中)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: デバイス未選択</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: オフライン</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>デバイスが見つかりません</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>認証タイムアウト</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>バッテリー読み取りタイムアウト</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Bluetooth GATT エラー ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>エラー ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>HyperState について</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>ワイヤレス BLE ヘッドセット向けの軽量な Windows 11 タスクバー用バッテリーモニター。JieLi RCSP ヘッドセット（2.4 GHz モードの HATOR Hypergang 3 Wireless など）および標準 Bluetooth LE Battery Service (0x180F) デバイスに対応しています。</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>作者: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>GitHub リポジトリ</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>タスクバーに表示するワイヤレスデバイスを選択してください:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} 台のデバイスが見つかりました</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+</root>

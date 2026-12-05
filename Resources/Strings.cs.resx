@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Obnovit nyní</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Zařízení</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Vyhledat zařízení...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Vyhledávání...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>Nebyla nalezena žádná kompatibilní zařízení</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Nastavení</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Spustit při startu Windows</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Povolit ladicí protokol</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Otevřít ladicí protokol</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>O aplikaci HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Ukončit</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Připojování...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Hledání zařízení...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (nabíjení)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Není vybráno žádné zařízení</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Offline</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Zařízení nenalezeno</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Časový limit ověření</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Časový limit čtení baterie</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Chyba Bluetooth GATT ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Chyba ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>O aplikaci HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Verze {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Lehký indikátor baterie na hlavním panelu Windows 11 pro bezdrátová BLE sluchátka. Podporuje sluchátka JieLi RCSP (včetně HATOR Hypergang 3 Wireless v režimu 2,4 GHz) a zařízení se standardní službou Bluetooth LE Battery Service (0x180F).</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Autor: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>Repozitář GitHub</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Zařízení</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Vybrat</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Vyberte bezdrátové zařízení k zobrazení na hlavním panelu:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Hledat</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>Nalezeno zařízení: {0}</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Aktivní</value>
+  </data>
+</root>

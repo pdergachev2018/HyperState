@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Şimdi yenile</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Cihaz</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Cihazları tara...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Taranıyor...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>Uyumlu cihaz bulunamadı</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Windows başlangıcında çalıştır</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Hata ayıklama günlüğünü etkinleştir</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Hata ayıklama günlüğünü aç</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>HyperState Hakkında</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Bağlanıyor...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Cihazlar taranıyor...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: %{1}</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: %{1} (şarj oluyor)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Cihaz seçilmedi</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Çevrimdışı</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Cihaz bulunamadı</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Kimlik doğrulama zaman aşımı</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Pil okuma zaman aşımı</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Bluetooth GATT hatası ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Hata ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>HyperState Hakkında</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Sürüm {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Kablosuz BLE kulaklıklar için hafif Windows 11 görev çubuğu pil göstergesi. JieLi RCSP kulaklıkları (2,4 GHz modunda HATOR Hypergang 3 Wireless dahil) ve standart Bluetooth LE Pil Servisi (0x180F) cihazlarını destekler.</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Geliştirici: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>GitHub Deposu</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Cihazlar</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Seç</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Görev çubuğunda gösterilecek kablosuz cihazı seçin:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Tara</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} cihaz bulundu</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Etkin</value>
+  </data>
+</root>

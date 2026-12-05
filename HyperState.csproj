@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>HyperState</AssemblyName>
+    <RootNamespace>HyperState</RootNamespace>
+    <ApplicationIcon>Assets\HyperState.ico</ApplicationIcon>
+    <NeutralResourcesLanguage>en</NeutralResourcesLanguage>
+
+    <Version>1.0.0</Version>
+    <Product>HyperState</Product>
+    <Authors>Pavlo Dergachov</Authors>
+    <RepositoryUrl>https://github.com/pdergachev2018/HyperState</RepositoryUrl>
+    <Description>Lightweight Windows 11 taskbar battery monitor for wireless headsets, keyboards, mice, gamepads, and Bluetooth devices (JieLi RCSP, Windows Bluetooth PnP &amp; BLE Battery Service).</Description>
+    <Copyright>Copyright (c) 2026 Pavlo Dergachov</Copyright>
+  </PropertyGroup>
+
+</Project>

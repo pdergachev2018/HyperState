@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Refresh now</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Scan for devices...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Scanning...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>No compatible devices found</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Run at Windows startup</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Enable debug log</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Open debug log</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>About HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Connecting...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Scanning for devices...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (charging)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: No device selected</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Offline</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Device not found</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Authentication timeout</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Battery read timeout</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Bluetooth GATT error ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Error ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Lightweight Windows 11 taskbar battery monitor for wireless BLE headsets. Supports JieLi RCSP headsets (including HATOR Hypergang 3 Wireless over 2.4 GHz mode) and standard Bluetooth LE Battery Service (0x180F) devices.</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Author: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>GitHub Repository</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Select a wireless device to display on the taskbar:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} device(s) found</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+</root>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Actualizar ahora</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Buscar dispositivos...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Buscando...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>No se encontraron dispositivos compatibles</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Iniciar con Windows</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Habilitar registro de depuración</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Abrir registro de depuración</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>Acerca de HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Conectando...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Buscando dispositivos...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (cargando)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Ningún dispositivo seleccionado</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Desconectado</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Dispositivo no encontrado</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Tiempo de autenticación agotado</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Tiempo de lectura de batería agotado</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Error de Bluetooth GATT ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Error ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Acerca de HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versión {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Monitor ligero de batería en la barra de tareas de Windows 11 para auriculares inalámbricos BLE. Compatible con auriculares JieLi RCSP (incluido HATOR Hypergang 3 Wireless en modo 2.4 GHz) y dispositivos con Bluetooth LE Battery Service estándar (0x180F).</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Autor: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>Repositorio en GitHub</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Dispositivos</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Seleccionar</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Seleccione un dispositivo inalámbrico para mostrar en la barra de tareas:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} dispositivo(s) encontrado(s)</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+</root>

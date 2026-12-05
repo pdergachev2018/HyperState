@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_RefreshNow" xml:space="preserve">
+    <value>Nu vernieuwen</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>Apparaat</value>
+  </data>
+  <data name="Menu_ScanDevices" xml:space="preserve">
+    <value>Zoeken naar apparaten...</value>
+  </data>
+  <data name="Menu_Scanning" xml:space="preserve">
+    <value>Zoeken...</value>
+  </data>
+  <data name="Menu_NoDevicesFound" xml:space="preserve">
+    <value>Geen compatibele apparaten gevonden</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Menu_StartWithWindows" xml:space="preserve">
+    <value>Starten met Windows</value>
+  </data>
+  <data name="Menu_EnableDebugLog" xml:space="preserve">
+    <value>Debuglogboek inschakelen</value>
+  </data>
+  <data name="Menu_OpenLog" xml:space="preserve">
+    <value>Debuglogboek openen</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>Over HyperState</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>HyperState: Verbinden...</value>
+  </data>
+  <data name="Status_Scanning" xml:space="preserve">
+    <value>HyperState: Zoeken naar apparaten...</value>
+  </data>
+  <data name="Status_Battery" xml:space="preserve">
+    <value>{0}: {1}%</value>
+  </data>
+  <data name="Status_BatteryCharging" xml:space="preserve">
+    <value>{0}: {1}% (opladen)</value>
+  </data>
+  <data name="Status_NoDevice" xml:space="preserve">
+    <value>HyperState: Geen apparaat geselecteerd</value>
+  </data>
+  <data name="Status_Offline" xml:space="preserve">
+    <value>{0}: Offline</value>
+  </data>
+  <data name="Status_Error" xml:space="preserve">
+    <value>HyperState: {0}</value>
+  </data>
+  <data name="Error_DeviceNotFound" xml:space="preserve">
+    <value>Apparaat niet gevonden</value>
+  </data>
+  <data name="Error_AuthTimeout" xml:space="preserve">
+    <value>Time-out bij verificatie</value>
+  </data>
+  <data name="Error_ReadTimeout" xml:space="preserve">
+    <value>Time-out bij batterijlezing</value>
+  </data>
+  <data name="Error_Gatt" xml:space="preserve">
+    <value>Bluetooth GATT-fout ({0})</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Fout ({0})</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Over HyperState</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versie {0}</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Lichtgewicht Windows 11-taakbalk batterijmonitor voor draadloze BLE-headsets. Ondersteunt JieLi RCSP-headsets (waaronder HATOR Hypergang 3 Wireless via 2,4 GHz-modus) en standaard Bluetooth LE Battery Service-apparaten (0x180F).</value>
+  </data>
+  <data name="About_Author" xml:space="preserve">
+    <value>Auteur: Pavlo Dergachov</value>
+  </data>
+  <data name="About_GitHub" xml:space="preserve">
+    <value>GitHub-repository</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Apparaten</value>
+  </data>
+  <data name="Devices_Select" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="Devices_Hint" xml:space="preserve">
+    <value>Selecteer een draadloos apparaat om op de taakbalk weer te geven:</value>
+  </data>
+  <data name="Devices_Scan" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="Devices_FoundCount" xml:space="preserve">
+    <value>{0} apparaat/apparaten gevonden</value>
+  </data>
+  <data name="Devices_Active" xml:space="preserve">
+    <value>Actief</value>
+  </data>
+</root>
