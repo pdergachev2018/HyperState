@@ -4,6 +4,9 @@
 
 Built with **.NET 8** and native Windows APIs (WinRT Bluetooth LE/Classic, Windows PnP, USB HID++ 2.0, XInput, and Win32 layered taskbar embedding), HyperState embeds cleanly into `Shell_TrayWnd` using Microsoft's **Segoe Fluent Icons** and **Segoe UI Variable Text** — matching Windows 11's native laptop battery indicator without taking up a duplicate tray icon slot or disappearing behind the Start menu.
 
+<img width="328" height="47" alt="image" src="https://github.com/user-attachments/assets/8bc7c80c-d3cb-4202-bcb4-02dd4fec744c" />
+
+
 ---
 
 ## Features
