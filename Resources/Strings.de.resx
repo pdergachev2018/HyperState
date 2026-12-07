@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Aktiv</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Angeheftet</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} ist bei {1}%. Bitte bald aufladen.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Wählen Sie bis zu 4 kabellose Geräte für die Taskleiste:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Niedriger Akkustand</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Warnung bei niedrigem Akku (≤ 15%)</value>
+  </data>
 </root>

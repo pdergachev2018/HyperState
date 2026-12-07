@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Etkin</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Sabitlendi</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} %{1} seviyesinde. Lütfen şarj edin.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Görev çubuğunda göstermek için en fazla 4 cihaz seçin:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Düşük Pil</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Düşük pil uyarısı (≤ %15)</value>
+  </data>
 </root>

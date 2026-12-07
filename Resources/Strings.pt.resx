@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Ativo</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Fixado</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} está a {1}%. Recarregue em breve.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Marque até 4 dispositivos sem fios para a barra de tarefas:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Bateria fraca</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Alerta de bateria fraca (≤ 15%)</value>
+  </data>
 </root>

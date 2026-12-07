@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Attivo</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Fissato</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Applica</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} è al {1}%. Ricarica presto.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Seleziona fino a 4 dispositivi wireless per la barra delle applicazioni:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Batteria scarica</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Avviso batteria scarica (≤ 15%)</value>
+  </data>
 </root>

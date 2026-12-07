@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Actief</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Vastgezet</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} is op {1}%. Laad binnenkort op.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Vink tot 4 draadloze apparaten aan voor de taakbalk:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Batterij bijna leeg</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Melding bij lage batterij (≤ 15%)</value>
+  </data>
 </root>

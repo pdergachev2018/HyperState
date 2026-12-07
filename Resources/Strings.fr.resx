@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Actif</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Épinglé</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} est à {1}%. Veuillez recharger bientôt.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Cochez jusqu&apos;à 4 appareils sans fil pour la barre des tâches :</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Batterie faible</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Alerte batterie faible (≤ 15%)</value>
+  </data>
 </root>

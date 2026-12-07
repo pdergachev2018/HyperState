@@ -301,7 +301,8 @@ public sealed class BleDeviceDiscoveryService : IDeviceDiscoveryService
                     candidate.Address,
                     provider.ServiceUuid,
                     _logger,
-                    probeCts.Token);
+                    probeCts.Token,
+                    allowCacheWarmup: false);
 
                 if (device is not null &&
                     servicesResult is not null &&

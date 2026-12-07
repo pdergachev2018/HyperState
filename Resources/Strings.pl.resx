@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Aktywne</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Przypięte</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Zastosuj</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} ma {1}%. Podłącz ładowarkę.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Zaznacz do 4 urządzeń bezprzewodowych na pasek zadań:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Niski poziom baterii</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Powiadomienie o niskim poziomie (≤ 15%)</value>
+  </data>
 </root>

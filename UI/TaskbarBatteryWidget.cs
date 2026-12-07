@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -13,9 +14,17 @@ using Microsoft.Win32;
 namespace HyperState.UI;
 
 /// <summary>
-/// Native-styled Windows 11 taskbar widget rendering a device-appropriate Fluent icon
-/// (headphones, keyboard, mouse, gamepad, speaker, pen, or Bluetooth), optional charging bolt,
-/// and color-coded battery percentage. Embedded directly inside Shell_TrayWnd as a layered WS_CHILD window.
+/// Display snapshot for a single device slot rendered inside <see cref="TaskbarBatteryWidget"/>.
+/// </summary>
+public sealed record TaskbarDeviceSlot(
+    DeviceCategory Category,
+    int? Percent,
+    bool IsCharging);
+
+/// <summary>
+/// Native-styled Windows 11 taskbar widget rendering one or more pinned wireless devices
+/// side-by-side with device-appropriate Fluent icons, optional charging bolts, and color-coded percentages.
+/// Embedded directly inside Shell_TrayWnd as a layered WS_CHILD window.
 /// </summary>
 public sealed class TaskbarBatteryWidget : Form
 {
@@ -27,9 +36,7 @@ public sealed class TaskbarBatteryWidget : Form
     private readonly System.Windows.Forms.Timer _dockTimer;
     private readonly ToolTip _toolTip;
 
-    private int? _percent;
-    private bool _isCharging;
-    private DeviceCategory _category = DeviceCategory.Headphones;
+    private IReadOnlyList<TaskbarDeviceSlot> _slots = new[] { new TaskbarDeviceSlot(DeviceCategory.Headphones, null, false) };
     private bool _isHovered;
     private bool _isEmbeddedChild;
     private IntPtr _parentTaskbarHwnd = IntPtr.Zero;
@@ -48,7 +55,7 @@ public sealed class TaskbarBatteryWidget : Form
 
         _toolTip = new ToolTip
         {
-            AutoPopDelay = 5000,
+            AutoPopDelay = 6000,
             InitialDelay = 400,
             ReshowDelay = 200,
             ShowAlways = true
@@ -94,11 +101,12 @@ public sealed class TaskbarBatteryWidget : Form
         }
     }
 
-    public void UpdateState(int? percent, bool isCharging, DeviceCategory category, string tooltipText)
+    public void UpdateSlots(IReadOnlyList<TaskbarDeviceSlot> slots, string tooltipText)
     {
-        _percent = percent;
-        _isCharging = isCharging;
-        _category = category;
+        _slots = slots.Count > 0
+            ? slots
+            : new[] { new TaskbarDeviceSlot(DeviceCategory.Headphones, null, false) };
+
         _toolTip.SetToolTip(this, tooltipText);
         RenderAndDock(forceRedraw: true);
     }
@@ -190,7 +198,7 @@ public sealed class TaskbarBatteryWidget : Form
         float scale = Math.Clamp(dpi / 96f, 1f, 3f);
 
         int widgetHeight = Math.Clamp((int)Math.Round(38f * scale), 24, Math.Max(24, taskbarRect.Height - (int)Math.Round(6f * scale)));
-        int widgetWidth = MeasureWidgetWidth(scale);
+        int widgetWidth = MeasureTotalWidth(scale);
 
         IntPtr trayNotifyHwnd = Win32Native.FindWindowEx(taskbarHwnd, IntPtr.Zero, "TrayNotifyWnd", null);
         int screenX = trayNotifyHwnd != IntPtr.Zero && Win32Native.GetWindowRect(trayNotifyHwnd, out var trayRect) && trayRect.Width > 0
@@ -232,7 +240,7 @@ public sealed class TaskbarBatteryWidget : Form
         }
     }
 
-    private int MeasureWidgetWidth(float scale)
+    private int MeasureTotalWidth(float scale)
     {
         using var bmp = new Bitmap(1, 1);
         using var g = Graphics.FromImage(bmp);
@@ -241,39 +249,58 @@ public sealed class TaskbarBatteryWidget : Form
         using var boltFont = CreateFluentIconFont(12f * scale);
         using var textFont = CreateUiTextFont(12.5f * scale);
 
-        string deviceGlyph = GetDeviceGlyph(_category);
-        string text = _percent.HasValue ? $"{_percent.Value}%" : "--";
+        float contentWidth = MeasureSlotsWidth(g, sf, iconFont, boltFont, textFont, scale);
+        float padX = 16f * scale;
+        return (int)Math.Ceiling(contentWidth + padX);
+    }
 
-        var iconSize = g.MeasureString(deviceGlyph, iconFont, PointF.Empty, sf);
-        var boltSize = g.MeasureString(ChargingBoltGlyph, boltFont, PointF.Empty, sf);
+    private float MeasureSlotsWidth(
+        Graphics g,
+        StringFormat sf,
+        Font iconFont,
+        Font boltFont,
+        Font textFont,
+        float scale)
+    {
+        float slotSpacing = 12f * scale;
+        float total = 0f;
+
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            if (i > 0) total += slotSpacing;
+            total += MeasureSingleSlot(g, sf, iconFont, boltFont, textFont, _slots[i], scale);
+        }
+
+        return total;
+    }
+
+    private static float MeasureSingleSlot(
+        Graphics g,
+        StringFormat sf,
+        Font iconFont,
+        Font boltFont,
+        Font textFont,
+        TaskbarDeviceSlot slot,
+        float scale)
+    {
+        string glyph = GetDeviceGlyph(slot.Category);
+        string text = slot.Percent.HasValue ? $"{slot.Percent.Value}%" : "--";
+
+        var iconSize = g.MeasureString(glyph, iconFont, PointF.Empty, sf);
         var textSize = g.MeasureString(text, textFont, PointF.Empty, sf);
 
-        bool showBolt = _isCharging && _percent.HasValue;
-        float boltWidth = showBolt ? (1f * scale + boltSize.Width) : 0f;
+        bool showBolt = slot.IsCharging && slot.Percent.HasValue;
+        float boltWidth = showBolt
+            ? (1f * scale + g.MeasureString(ChargingBoltGlyph, boltFont, PointF.Empty, sf).Width)
+            : 0f;
         float gap = (showBolt ? 4f : 5f) * scale;
-        float padX = 16f * scale;
-        return (int)Math.Ceiling(iconSize.Width + boltWidth + gap + textSize.Width + padX);
+
+        return iconSize.Width + boltWidth + gap + textSize.Width;
     }
 
     private Bitmap RenderWidgetBitmap(int width, int height, float scale)
     {
         bool lightTaskbar = IsLightTaskbar();
-
-        Color iconColor = !_percent.HasValue
-            ? (lightTaskbar ? Color.FromArgb(125, 125, 125) : Color.FromArgb(155, 155, 155))
-            : (lightTaskbar ? Color.FromArgb(24, 24, 24) : Color.White);
-
-        Color textColor = !_percent.HasValue
-            ? (lightTaskbar ? Color.FromArgb(120, 120, 120) : Color.FromArgb(165, 165, 165))
-            : _percent.Value < 25
-                ? (lightTaskbar ? Color.FromArgb(215, 35, 35) : Color.FromArgb(255, 82, 82))
-                : _percent.Value < 50
-                    ? (lightTaskbar ? Color.FromArgb(196, 136, 0) : Color.FromArgb(255, 214, 51))
-                    : (lightTaskbar ? Color.FromArgb(24, 24, 24) : Color.White);
-
-        Color boltColor = lightTaskbar
-            ? Color.FromArgb(16, 148, 46)
-            : Color.FromArgb(76, 208, 96);
 
         var bmp = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
         using var g = Graphics.FromImage(bmp);
@@ -296,39 +323,68 @@ public sealed class TaskbarBatteryWidget : Form
         using var iconFont = CreateFluentIconFont(16f * scale);
         using var boltFont = CreateFluentIconFont(12f * scale);
         using var textFont = CreateUiTextFont(12.5f * scale);
-        using var iconBrush = new SolidBrush(iconColor);
+
+        Color boltColor = lightTaskbar
+            ? Color.FromArgb(16, 148, 46)
+            : Color.FromArgb(76, 208, 96);
         using var boltBrush = new SolidBrush(boltColor);
-        using var textBrush = new SolidBrush(textColor);
 
-        string deviceGlyph = GetDeviceGlyph(_category);
-        string text = _percent.HasValue ? $"{_percent.Value}%" : "--";
+        float contentWidth = MeasureSlotsWidth(g, sf, iconFont, boltFont, textFont, scale);
+        float x = (width - contentWidth) / 2f;
+        float slotSpacing = 12f * scale;
 
-        var iconSize = g.MeasureString(deviceGlyph, iconFont, PointF.Empty, sf);
-        var boltSize = g.MeasureString(ChargingBoltGlyph, boltFont, PointF.Empty, sf);
-        var textSize = g.MeasureString(text, textFont, PointF.Empty, sf);
-
-        bool showBolt = _isCharging && _percent.HasValue;
-        float boltWidth = showBolt ? (1f * scale + boltSize.Width) : 0f;
-        float gap = (showBolt ? 4f : 5f) * scale;
-        float totalWidth = iconSize.Width + boltWidth + gap + textSize.Width;
-
-        float x = (width - totalWidth) / 2f;
-        float iconY = (height - iconSize.Height) / 2f;
-        float boltY = (height - boltSize.Height) / 2f;
-        float textY = (height - textSize.Height) / 2f - 0.5f * scale;
-
-        g.DrawString(deviceGlyph, iconFont, iconBrush, x, iconY, sf);
-        x += iconSize.Width;
-
-        if (showBolt)
+        for (int i = 0; i < _slots.Count; i++)
         {
-            x += 1f * scale;
-            g.DrawString(ChargingBoltGlyph, boltFont, boltBrush, x, boltY, sf);
-            x += boltSize.Width;
-        }
+            if (i > 0)
+            {
+                x += slotSpacing;
+            }
 
-        x += gap;
-        g.DrawString(text, textFont, textBrush, x, textY, sf);
+            var slot = _slots[i];
+
+            Color iconColor = !slot.Percent.HasValue
+                ? (lightTaskbar ? Color.FromArgb(125, 125, 125) : Color.FromArgb(155, 155, 155))
+                : (lightTaskbar ? Color.FromArgb(24, 24, 24) : Color.White);
+
+            Color textColor = !slot.Percent.HasValue
+                ? (lightTaskbar ? Color.FromArgb(120, 120, 120) : Color.FromArgb(165, 165, 165))
+                : slot.Percent.Value < 25
+                    ? (lightTaskbar ? Color.FromArgb(215, 35, 35) : Color.FromArgb(255, 82, 82))
+                    : slot.Percent.Value < 50
+                        ? (lightTaskbar ? Color.FromArgb(196, 136, 0) : Color.FromArgb(255, 214, 51))
+                        : (lightTaskbar ? Color.FromArgb(24, 24, 24) : Color.White);
+
+            using var iconBrush = new SolidBrush(iconColor);
+            using var textBrush = new SolidBrush(textColor);
+
+            string glyph = GetDeviceGlyph(slot.Category);
+            string text = slot.Percent.HasValue ? $"{slot.Percent.Value}%" : "--";
+
+            var iconSize = g.MeasureString(glyph, iconFont, PointF.Empty, sf);
+            var boltSize = g.MeasureString(ChargingBoltGlyph, boltFont, PointF.Empty, sf);
+            var textSize = g.MeasureString(text, textFont, PointF.Empty, sf);
+
+            bool showBolt = slot.IsCharging && slot.Percent.HasValue;
+            float gap = (showBolt ? 4f : 5f) * scale;
+
+            float iconY = (height - iconSize.Height) / 2f;
+            float boltY = (height - boltSize.Height) / 2f;
+            float textY = (height - textSize.Height) / 2f - 0.5f * scale;
+
+            g.DrawString(glyph, iconFont, iconBrush, x, iconY, sf);
+            x += iconSize.Width;
+
+            if (showBolt)
+            {
+                x += 1f * scale;
+                g.DrawString(ChargingBoltGlyph, boltFont, boltBrush, x, boltY, sf);
+                x += boltSize.Width;
+            }
+
+            x += gap;
+            g.DrawString(text, textFont, textBrush, x, textY, sf);
+            x += textSize.Width;
+        }
 
         return bmp;
     }

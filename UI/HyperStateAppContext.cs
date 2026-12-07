@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,16 +15,21 @@ using Microsoft.Win32;
 namespace HyperState.UI;
 
 /// <summary>
-/// Main WinForms application context coordinating the taskbar widget, context menu,
-/// periodic BLE polling, device discovery, localization, and Windows startup integration.
+/// Main WinForms application context coordinating the multi-device taskbar widget,
+/// themed context menu, periodic polling, low-battery notifications, sleep/resume recovery,
+/// localization, and Windows startup integration.
 /// </summary>
 public sealed class HyperStateAppContext : ApplicationContext
 {
+    private const int LowBatteryThresholdPercent = 15;
+    private const int LowBatteryResetPercent = 20;
+
     private readonly BatteryMonitorService _monitorService;
     private readonly IStartupManager _startupManager;
     private readonly LocalizationManager _loc;
     private readonly AppLogger _logger;
     private readonly CancellationTokenSource _shutdownCts = new();
+    private readonly HashSet<ulong> _lowBatteryNotifiedAddresses = new();
 
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _refreshItem;
@@ -32,6 +38,7 @@ public sealed class HyperStateAppContext : ApplicationContext
     private readonly ToolStripMenuItem _languageMenu;
     private readonly List<ToolStripMenuItem> _languageItems = new();
     private readonly ToolStripMenuItem _startupItem;
+    private readonly ToolStripMenuItem _lowBatteryAlertItem;
     private readonly ToolStripMenuItem _enableLogItem;
     private readonly ToolStripMenuItem _openLogItem;
     private readonly ToolStripMenuItem _aboutItem;
@@ -43,7 +50,7 @@ public sealed class HyperStateAppContext : ApplicationContext
     private DevicesForm? _devicesForm;
     private AboutForm? _aboutForm;
     private bool _isBusy;
-    private PollResult? _lastPollResult;
+    private IReadOnlyList<DeviceBatteryStatus>? _lastStatuses;
 
     public HyperStateAppContext(
         BatteryMonitorService monitorService,
@@ -78,6 +85,13 @@ public sealed class HyperStateAppContext : ApplicationContext
         };
         _startupItem.CheckedChanged += OnStartupCheckedChanged;
 
+        _lowBatteryAlertItem = new ToolStripMenuItem
+        {
+            CheckOnClick = true,
+            Checked = _monitorService.Settings.LowBatteryNotificationsEnabled
+        };
+        _lowBatteryAlertItem.CheckedChanged += OnLowBatteryAlertCheckedChanged;
+
         _enableLogItem = new ToolStripMenuItem
         {
             CheckOnClick = true,
@@ -92,6 +106,7 @@ public sealed class HyperStateAppContext : ApplicationContext
 
         _settingsMenu.DropDownItems.Add(_languageMenu);
         _settingsMenu.DropDownItems.Add(_startupItem);
+        _settingsMenu.DropDownItems.Add(_lowBatteryAlertItem);
         _settingsMenu.DropDownItems.Add(new ToolStripSeparator());
         _settingsMenu.DropDownItems.Add(_enableLogItem);
         _settingsMenu.DropDownItems.Add(_openLogItem);
@@ -107,13 +122,16 @@ public sealed class HyperStateAppContext : ApplicationContext
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(_exitItem);
 
+        ThemedMenuRenderer.ApplyTheme(_menu);
+
         _widget = new TaskbarBatteryWidget(_menu, () => _ = PollNowAsync(), _logger);
 
         _loc.LanguageChanged += OnLanguageChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         ApplyLocalizedStrings();
-        _widget.UpdateState(null, false, GetCurrentCategory(), _loc.Get("Status_Connecting"));
+        RenderConnectingState();
 
         _logger.Info($"HyperState started. Apartment={Thread.CurrentThread.GetApartmentState()}, Language={_loc.LanguageCode}, LightTaskbar={TaskbarBatteryWidget.IsLightTaskbar()}");
 
@@ -144,6 +162,12 @@ public sealed class HyperStateAppContext : ApplicationContext
         _startupManager.SetEnabled(_startupItem.Checked);
     }
 
+    private void OnLowBatteryAlertCheckedChanged(object? sender, EventArgs e)
+    {
+        _monitorService.Settings.LowBatteryNotificationsEnabled = _lowBatteryAlertItem.Checked;
+        _monitorService.SaveSettings();
+    }
+
     private void OnDebugLogCheckedChanged(object? sender, EventArgs e)
     {
         bool enabled = _enableLogItem.Checked;
@@ -167,7 +191,62 @@ public sealed class HyperStateAppContext : ApplicationContext
     {
         if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color)
         {
+            ThemedMenuRenderer.ApplyTheme(_menu);
             RenderLastState();
+        }
+    }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (_shutdownCts.IsCancellationRequested || _widget.IsDisposed)
+            return;
+
+        void HandleOnUiThread()
+        {
+            if (_shutdownCts.IsCancellationRequested || _widget.IsDisposed)
+                return;
+
+            if (e.Mode == PowerModes.Suspend)
+            {
+                _logger.Info("System suspending; pausing battery poll timer.");
+                _pollTimer.Stop();
+            }
+            else if (e.Mode == PowerModes.Resume)
+            {
+                _logger.Info("System resumed from sleep; scheduling automatic reconnect.");
+                _pollTimer.Start();
+                _ = ReconnectAfterResumeAsync();
+            }
+        }
+
+        if (_widget.IsHandleCreated && _widget.InvokeRequired)
+        {
+            try { _widget.BeginInvoke(HandleOnUiThread); }
+            catch { /* widget disposing */ }
+        }
+        else
+        {
+            HandleOnUiThread();
+        }
+    }
+
+    private async Task ReconnectAfterResumeAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(4), _shutdownCts.Token);
+            await PollNowAsync();
+
+            bool anyFailed = _lastStatuses is null || _lastStatuses.Count == 0 || _lastStatuses.Any(s => !s.Result.IsSuccess);
+            if (anyFailed)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(8), _shutdownCts.Token);
+                await PollNowAsync();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Shutting down cleanly.
         }
     }
 
@@ -178,6 +257,7 @@ public sealed class HyperStateAppContext : ApplicationContext
         _settingsMenu.Text = _loc.Get("Menu_Settings");
         _languageMenu.Text = _loc.Get("Menu_Language");
         _startupItem.Text = _loc.Get("Menu_StartWithWindows");
+        _lowBatteryAlertItem.Text = _loc.Get("Menu_LowBatteryAlert");
         _enableLogItem.Text = _loc.Get("Menu_EnableDebugLog");
         _openLogItem.Text = _loc.Get("Menu_OpenLog");
         _aboutItem.Text = _loc.Get("Menu_About");
@@ -199,7 +279,8 @@ public sealed class HyperStateAppContext : ApplicationContext
 
         _devicesForm = new DevicesForm(_monitorService, _loc, async _ =>
         {
-            _widget.UpdateState(null, false, GetCurrentCategory(), _loc.Get("Status_Connecting"));
+            _lastStatuses = null;
+            RenderConnectingState();
             await PollNowAsync();
         });
         _devicesForm.FormClosed += (_, _) => _devicesForm = null;
@@ -227,8 +308,9 @@ public sealed class HyperStateAppContext : ApplicationContext
         _isBusy = true;
         try
         {
-            var result = await _monitorService.PollCurrentDeviceAsync(_shutdownCts.Token);
-            _lastPollResult = result;
+            var statuses = await _monitorService.PollPinnedDevicesAsync(_shutdownCts.Token);
+            _lastStatuses = statuses;
+            EvaluateLowBatteryAlerts(statuses);
             RenderLastState();
         }
         catch (OperationCanceledException)
@@ -238,8 +320,7 @@ public sealed class HyperStateAppContext : ApplicationContext
         catch (Exception ex)
         {
             _logger.Error("Unhandled error while polling battery.", ex);
-            _lastPollResult = PollResult.Failure(PollErrorKind.UnexpectedError, ex.GetType().Name);
-            RenderLastState();
+            RenderConnectingState(_loc.Format("Status_Error", _loc.Format("Error_Unexpected", ex.GetType().Name)));
         }
         finally
         {
@@ -247,42 +328,132 @@ public sealed class HyperStateAppContext : ApplicationContext
         }
     }
 
-    private DeviceCategory GetCurrentCategory() =>
-        _monitorService.GetSelectedDevice()?.Category ?? _monitorService.Settings.SelectedDeviceCategory;
+    private void EvaluateLowBatteryAlerts(IReadOnlyList<DeviceBatteryStatus> statuses)
+    {
+        if (!_monitorService.Settings.LowBatteryNotificationsEnabled)
+            return;
+
+        foreach (var status in statuses)
+        {
+            if (!status.Result.IsSuccess || status.Result.Reading is not { } reading)
+                continue;
+
+            ulong address = status.Device.BluetoothAddress;
+
+            if (reading.IsCharging || reading.Percent > LowBatteryResetPercent)
+            {
+                _lowBatteryNotifiedAddresses.Remove(address);
+                continue;
+            }
+
+            if (reading.Percent <= LowBatteryThresholdPercent && _lowBatteryNotifiedAddresses.Add(address))
+            {
+                string title = _loc.Get("Notify_LowBatteryTitle");
+                string body = _loc.Format("Notify_LowBatteryBody", status.Device.Name, reading.Percent);
+                _logger.Info($"Triggering low battery alert for '{status.Device.Name}' ({reading.Percent}%).");
+                _ = ShowTransientBalloonAsync(title, body);
+            }
+        }
+    }
+
+    private async Task ShowTransientBalloonAsync(string title, string message)
+    {
+        try
+        {
+            using var notifier = new NotifyIcon
+            {
+                Icon = TryLoadAppIcon(),
+                Text = "HyperState",
+                Visible = true
+            };
+
+            notifier.ShowBalloonTip(5000, title, message, ToolTipIcon.Warning);
+
+            // Brief pause so Windows 11 commits the notification to Action Center, then hide immediately
+            // so no duplicate tray icon remains on the taskbar.
+            await Task.Delay(700, _shutdownCts.Token);
+            notifier.Visible = false;
+        }
+        catch (OperationCanceledException)
+        {
+            // App closing.
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn($"Failed to display low battery notification: {ex.Message}");
+        }
+    }
+
+    private static Icon TryLoadAppIcon()
+    {
+        if (!string.IsNullOrWhiteSpace(Environment.ProcessPath))
+        {
+            try
+            {
+                var extracted = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
+                if (extracted is not null)
+                    return extracted;
+            }
+            catch { /* fallback below */ }
+        }
+
+        return SystemIcons.Information;
+    }
+
+    private void RenderConnectingState(string? overrideTooltip = null)
+    {
+        var pinned = _monitorService.GetPinnedDevices();
+        var slots = pinned.Count > 0
+            ? pinned.Select(d => new TaskbarDeviceSlot(d.Category, null, false)).ToArray()
+            : new[] { new TaskbarDeviceSlot(_monitorService.Settings.SelectedDeviceCategory, null, false) };
+
+        _widget.UpdateSlots(slots, overrideTooltip ?? _loc.Get("Status_Connecting"));
+    }
 
     private void RenderLastState()
     {
-        var category = GetCurrentCategory();
-
-        if (_lastPollResult is null)
+        if (_lastStatuses is null)
         {
-            _widget.UpdateState(null, false, category, _loc.Get("Status_Connecting"));
+            RenderConnectingState();
             return;
         }
 
-        var selected = _monitorService.GetSelectedDevice();
-        string deviceName = selected?.Name ?? "HyperState";
-
-        if (_lastPollResult.IsSuccess && _lastPollResult.Reading is { } reading)
+        if (_lastStatuses.Count == 0)
         {
-            string tooltip = reading.IsCharging
-                ? _loc.Format("Status_BatteryCharging", deviceName, reading.Percent)
-                : _loc.Format("Status_Battery", deviceName, reading.Percent);
-            _widget.UpdateState(reading.Percent, reading.IsCharging, category, tooltip);
+            _widget.UpdateSlots(
+                new[] { new TaskbarDeviceSlot(DeviceCategory.Headphones, null, false) },
+                _loc.Get("Status_NoDevice"));
             return;
         }
 
-        string errorTooltip = _lastPollResult.ErrorKind switch
-        {
-            PollErrorKind.NoDeviceSelected => _loc.Get("Status_NoDevice"),
-            PollErrorKind.DeviceNotFound => _loc.Format("Status_Offline", deviceName),
-            PollErrorKind.AuthTimeout => _loc.Format("Status_Error", _loc.Get("Error_AuthTimeout")),
-            PollErrorKind.ReadTimeout => _loc.Format("Status_Error", _loc.Get("Error_ReadTimeout")),
-            PollErrorKind.GattError => _loc.Format("Status_Error", _loc.Format("Error_Gatt", _lastPollResult.ErrorDetail ?? "Unknown")),
-            _ => _loc.Format("Status_Error", _loc.Format("Error_Unexpected", _lastPollResult.ErrorDetail ?? "Unknown"))
-        };
+        var slots = new List<TaskbarDeviceSlot>(_lastStatuses.Count);
+        var tooltipLines = new List<string>(_lastStatuses.Count);
 
-        _widget.UpdateState(null, false, category, errorTooltip);
+        foreach (var status in _lastStatuses)
+        {
+            if (status.Result.IsSuccess && status.Result.Reading is { } reading)
+            {
+                slots.Add(new TaskbarDeviceSlot(status.Device.Category, reading.Percent, reading.IsCharging));
+                tooltipLines.Add(reading.IsCharging
+                    ? _loc.Format("Status_BatteryCharging", status.Device.Name, reading.Percent)
+                    : _loc.Format("Status_Battery", status.Device.Name, reading.Percent));
+            }
+            else
+            {
+                slots.Add(new TaskbarDeviceSlot(status.Device.Category, null, false));
+                string errLine = status.Result.ErrorKind switch
+                {
+                    PollErrorKind.DeviceNotFound => _loc.Format("Status_Offline", status.Device.Name),
+                    PollErrorKind.AuthTimeout    => $"{status.Device.Name}: {_loc.Get("Error_AuthTimeout")}",
+                    PollErrorKind.ReadTimeout    => $"{status.Device.Name}: {_loc.Get("Error_ReadTimeout")}",
+                    PollErrorKind.GattError      => $"{status.Device.Name}: {_loc.Format("Error_Gatt", status.Result.ErrorDetail ?? "Unknown")}",
+                    _                            => $"{status.Device.Name}: {_loc.Format("Error_Unexpected", status.Result.ErrorDetail ?? "Unknown")}"
+                };
+                tooltipLines.Add(errLine);
+            }
+        }
+
+        _widget.UpdateSlots(slots, string.Join(Environment.NewLine, tooltipLines));
     }
 
     private void ExitApp()
@@ -290,6 +461,7 @@ public sealed class HyperStateAppContext : ApplicationContext
         _shutdownCts.Cancel();
         _loc.LanguageChanged -= OnLanguageChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         _pollTimer.Stop();
         _pollTimer.Dispose();
         _devicesForm?.Close();
