@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Activo</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Fijado</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} está al {1}%. Recargue pronto.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Marque hasta 4 dispositivos inalámbricos para la barra de tareas:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Batería baja</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Alerta de batería baja (≤ 15%)</value>
+  </data>
 </root>

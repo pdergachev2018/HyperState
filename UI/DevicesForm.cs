@@ -11,25 +11,25 @@ using HyperState.Core.Models;
 using HyperState.Infrastructure.Bluetooth;
 using HyperState.Localization;
 using HyperState.Native;
-using Microsoft.Win32;
 
 namespace HyperState.UI;
 
 /// <summary>
-/// Non-closing Windows 11-styled device picker window allowing live wireless scanning
-/// (BLE, JieLi RCSP, Windows Bluetooth PnP, Logitech HID++, XInput) without dismissing the UI.
+/// Non-closing Windows 11-styled device picker window supporting live multi-protocol scanning
+/// and pinning up to 4 wireless devices simultaneously to the taskbar widget.
 /// </summary>
 public sealed class DevicesForm : Form
 {
     private readonly BatteryMonitorService _monitorService;
     private readonly LocalizationManager _loc;
-    private readonly Func<DeviceInfo, Task> _onDeviceSelected;
+    private readonly Func<IReadOnlyList<DeviceInfo>, Task> _onPinnedDevicesApplied;
     private readonly CancellationTokenSource _formCts = new();
+    private readonly HashSet<ulong> _checkedAddresses = new();
 
     private readonly ListBox _deviceList;
     private readonly Label _statusLabel;
     private readonly Button _scanButton;
-    private readonly Button _selectButton;
+    private readonly Button _applyButton;
     private readonly Button _closeButton;
 
     private readonly bool _darkMode;
@@ -47,19 +47,24 @@ public sealed class DevicesForm : Form
     public DevicesForm(
         BatteryMonitorService monitorService,
         LocalizationManager loc,
-        Func<DeviceInfo, Task> onDeviceSelected)
+        Func<IReadOnlyList<DeviceInfo>, Task> onPinnedDevicesApplied)
     {
         _monitorService = monitorService;
         _loc = loc;
-        _onDeviceSelected = onDeviceSelected;
-        _darkMode = !IsLightAppTheme();
+        _onPinnedDevicesApplied = onPinnedDevicesApplied;
+        _darkMode = !ThemedMenuRenderer.IsLightAppTheme();
+
+        foreach (var pinned in _monitorService.GetPinnedDevices())
+        {
+            _checkedAddresses.Add(pinned.BluetoothAddress);
+        }
 
         _bgColor = _darkMode ? Color.FromArgb(32, 32, 32) : Color.FromArgb(249, 249, 249);
         _surfaceColor = _darkMode ? Color.FromArgb(40, 40, 40) : Color.White;
         _fgColor = _darkMode ? Color.FromArgb(242, 242, 242) : Color.FromArgb(24, 24, 24);
         _mutedColor = _darkMode ? Color.FromArgb(168, 168, 168) : Color.FromArgb(96, 96, 96);
         _accentColor = _darkMode ? Color.FromArgb(96, 205, 255) : Color.FromArgb(0, 103, 192);
-        _selectedRowColor = _darkMode ? Color.FromArgb(58, 58, 62) : Color.FromArgb(230, 240, 250);
+        _selectedRowColor = _darkMode ? Color.FromArgb(56, 56, 60) : Color.FromArgb(232, 241, 250);
         _borderColor = _darkMode ? Color.FromArgb(70, 70, 70) : Color.FromArgb(204, 204, 204);
         Color buttonBg = _darkMode ? Color.FromArgb(48, 48, 48) : Color.FromArgb(236, 236, 236);
 
@@ -69,7 +74,7 @@ public sealed class DevicesForm : Form
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(460, 360);
+        ClientSize = new Size(468, 368);
         BackColor = _bgColor;
         ForeColor = _fgColor;
 
@@ -90,52 +95,47 @@ public sealed class DevicesForm : Form
 
         var hintLabel = new Label
         {
-            Text = _loc.Get("Devices_Hint"),
+            Text = _loc.Get("Devices_HintMulti"),
             Font = new Font("Segoe UI", 9.5f, FontStyle.Regular),
             ForeColor = _fgColor,
             Location = new Point(20, 16),
-            Size = new Size(420, 22)
+            Size = new Size(428, 22)
         };
 
         _deviceList = new ListBox
         {
             Location = new Point(20, 44),
-            Size = new Size(420, 230),
+            Size = new Size(428, 236),
             DrawMode = DrawMode.OwnerDrawFixed,
-            ItemHeight = 46,
+            ItemHeight = 48,
             IntegralHeight = false,
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = _surfaceColor,
             ForeColor = _fgColor
         };
         _deviceList.DrawItem += OnDrawDeviceItem;
-        _deviceList.SelectedIndexChanged += (_, _) =>
-        {
-            if (_selectButton is not null)
-                _selectButton.Enabled = _deviceList.SelectedItem is DeviceInfo;
-        };
-        _deviceList.DoubleClick += (_, _) => ConfirmSelection();
+        _deviceList.MouseDown += OnDeviceListMouseDown;
+        _deviceList.KeyDown += OnDeviceListKeyDown;
 
         _statusLabel = new Label
         {
             Text = string.Empty,
             Font = new Font("Segoe UI", 8.8f, FontStyle.Regular),
             ForeColor = _mutedColor,
-            Location = new Point(20, 282),
-            Size = new Size(420, 20)
+            Location = new Point(20, 288),
+            Size = new Size(428, 20)
         };
 
-        _scanButton = CreateStyledButton(_loc.Get("Devices_Scan"), new Point(20, 310), new Size(116, 32), buttonBg);
+        _scanButton = CreateStyledButton(_loc.Get("Devices_Scan"), new Point(20, 316), new Size(116, 32), buttonBg);
         _scanButton.Click += async (_, _) => await RunScanAsync();
 
-        _selectButton = CreateStyledButton(_loc.Get("Devices_Select"), new Point(242, 310), new Size(94, 32), buttonBg);
-        _selectButton.Enabled = false;
-        _selectButton.Click += (_, _) => ConfirmSelection();
+        _applyButton = CreateStyledButton(_loc.Get("Devices_Apply"), new Point(250, 316), new Size(94, 32), buttonBg);
+        _applyButton.Click += (_, _) => ConfirmSelection();
 
-        _closeButton = CreateStyledButton(_loc.Get("About_Close"), new Point(346, 310), new Size(94, 32), buttonBg);
+        _closeButton = CreateStyledButton(_loc.Get("About_Close"), new Point(354, 316), new Size(94, 32), buttonBg);
         _closeButton.Click += (_, _) => Close();
 
-        AcceptButton = _selectButton;
+        AcceptButton = _applyButton;
         CancelButton = _closeButton;
 
         Controls.AddRange(new Control[]
@@ -144,13 +144,13 @@ public sealed class DevicesForm : Form
             _deviceList,
             _statusLabel,
             _scanButton,
-            _selectButton,
+            _applyButton,
             _closeButton
         });
 
         PopulateList();
 
-        // Always perform a fresh scan on open so disconnected Bluetooth devices don't linger as active.
+        // Always perform a fresh scan on open so disconnected Bluetooth devices don't linger.
         Shown += async (_, _) => await RunScanAsync();
     }
 
@@ -171,30 +171,76 @@ public sealed class DevicesForm : Form
         return button;
     }
 
-    private void PopulateList()
+    private void OnDeviceListMouseDown(object? sender, MouseEventArgs e)
     {
-        var selected = _monitorService.GetSelectedDevice();
-        var merged = new List<DeviceInfo>();
+        if (e.Button != MouseButtons.Left)
+            return;
 
-        // Once a live scan has completed, show freshly discovered compatible devices
-        // (dropping stale incompatible entries that were saved previously).
-        if (_hasCompletedScan)
+        int index = _deviceList.IndexFromPoint(e.Location);
+        if (index < 0 || index >= _deviceList.Items.Count)
+            return;
+
+        _deviceList.SelectedIndex = index;
+        if (_deviceList.Items[index] is DeviceInfo device)
         {
-            merged.AddRange(_monitorService.DiscoveredDevices);
+            ToggleDeviceChecked(device);
+        }
+    }
+
+    private void OnDeviceListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Space && _deviceList.SelectedItem is DeviceInfo device)
+        {
+            ToggleDeviceChecked(device);
+            e.Handled = true;
+        }
+    }
+
+    private void ToggleDeviceChecked(DeviceInfo device)
+    {
+        if (_checkedAddresses.Contains(device.BluetoothAddress))
+        {
+            _checkedAddresses.Remove(device.BluetoothAddress);
         }
         else
         {
-            if (selected is not null)
-                merged.Add(selected);
+            if (_checkedAddresses.Count >= BatteryMonitorService.MaxPinnedDevices)
+                return;
 
+            _checkedAddresses.Add(device.BluetoothAddress);
+        }
+
+        UpdateApplyButtonState();
+        _deviceList.Invalidate();
+    }
+
+    private void PopulateList()
+    {
+        var pinned = _monitorService.GetPinnedDevices();
+        var merged = new List<DeviceInfo>();
+
+        if (_hasCompletedScan)
+        {
+            merged.AddRange(_monitorService.DiscoveredDevices);
+            // Prune checked marks for devices that were not found in the fresh scan.
+            var discoveredSet = merged.Select(d => d.BluetoothAddress).ToHashSet();
+            _checkedAddresses.RemoveWhere(addr => !discoveredSet.Contains(addr));
+
+            // If nothing remains checked after scan and devices were found, pre-check the first one for convenience.
+            if (_checkedAddresses.Count == 0 && merged.Count > 0)
+            {
+                _checkedAddresses.Add(merged[0].BluetoothAddress);
+            }
+        }
+        else
+        {
+            merged.AddRange(pinned);
             foreach (var device in _monitorService.DiscoveredDevices)
             {
                 if (merged.All(existing => existing.BluetoothAddress != device.BluetoothAddress))
                     merged.Add(device);
             }
         }
-
-        ulong? previouslyHighlighted = (_deviceList.SelectedItem as DeviceInfo)?.BluetoothAddress ?? selected?.BluetoothAddress;
 
         _deviceList.BeginUpdate();
         _deviceList.Items.Clear();
@@ -204,26 +250,12 @@ public sealed class DevicesForm : Form
         }
         _deviceList.EndUpdate();
 
-        int indexToSelect = -1;
-        if (previouslyHighlighted.HasValue)
+        if (_deviceList.Items.Count > 0 && _deviceList.SelectedIndex < 0)
         {
-            for (int i = 0; i < _deviceList.Items.Count; i++)
-            {
-                if (_deviceList.Items[i] is DeviceInfo d && d.BluetoothAddress == previouslyHighlighted.Value)
-                {
-                    indexToSelect = i;
-                    break;
-                }
-            }
+            _deviceList.SelectedIndex = 0;
         }
 
-        if (indexToSelect < 0 && _deviceList.Items.Count > 0)
-            indexToSelect = 0;
-
-        if (indexToSelect >= 0)
-            _deviceList.SelectedIndex = indexToSelect;
-
-        _selectButton.Enabled = _deviceList.SelectedItem is DeviceInfo;
+        UpdateApplyButtonState();
 
         if (!_isScanning)
         {
@@ -231,6 +263,11 @@ public sealed class DevicesForm : Form
                 ? _loc.Get("Menu_NoDevicesFound")
                 : _loc.Format("Devices_FoundCount", merged.Count);
         }
+    }
+
+    private void UpdateApplyButtonState()
+    {
+        _applyButton.Enabled = _deviceList.Items.Count > 0 && _checkedAddresses.Count > 0;
     }
 
     private async Task RunScanAsync()
@@ -266,11 +303,17 @@ public sealed class DevicesForm : Form
 
     private void ConfirmSelection()
     {
-        if (_deviceList.SelectedItem is not DeviceInfo device)
+        var chosen = _deviceList.Items
+            .OfType<DeviceInfo>()
+            .Where(d => _checkedAddresses.Contains(d.BluetoothAddress))
+            .Take(BatteryMonitorService.MaxPinnedDevices)
+            .ToList();
+
+        if (chosen.Count == 0)
             return;
 
-        _monitorService.SelectDevice(device);
-        _ = _onDeviceSelected(device);
+        _monitorService.SetPinnedDevices(chosen);
+        _ = _onPinnedDevicesApplied(chosen);
         Close();
     }
 
@@ -286,41 +329,77 @@ public sealed class DevicesForm : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-        bool isRowSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-        var activeDevice = _monitorService.GetSelectedDevice();
-        bool isActive = activeDevice is not null && activeDevice.BluetoothAddress == device.BluetoothAddress;
+        bool isRowFocused = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+        bool isChecked = _checkedAddresses.Contains(device.BluetoothAddress);
 
-        using (var bgBrush = new SolidBrush(isRowSelected ? _selectedRowColor : _surfaceColor))
+        using (var bgBrush = new SolidBrush(isRowFocused ? _selectedRowColor : _surfaceColor))
         {
             g.FillRectangle(bgBrush, e.Bounds);
         }
 
-        // Device category icon on left
+        // Draw crisp Windows 11 rounded checkbox on the left
+        var checkRect = new Rectangle(e.Bounds.Left + 12, e.Bounds.Top + 15, 18, 18);
+        using (var checkPath = CreateRoundedRect(checkRect, 4))
+        {
+            if (isChecked)
+            {
+                using var fill = new SolidBrush(_accentColor);
+                g.FillPath(fill, checkPath);
+
+                Color tickColor = _darkMode ? Color.FromArgb(20, 20, 20) : Color.White;
+                using var tickPen = new Pen(tickColor, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+                g.DrawLines(tickPen, new[]
+                {
+                    new PointF(checkRect.Left + 4f, checkRect.Top + 9.2f),
+                    new PointF(checkRect.Left + 7.5f, checkRect.Top + 12.8f),
+                    new PointF(checkRect.Left + 14f, checkRect.Top + 5.5f)
+                });
+            }
+            else
+            {
+                using var boxPen = new Pen(_mutedColor, 1.4f);
+                g.DrawPath(boxPen, checkPath);
+            }
+        }
+
+        // Device category icon
         string glyph = TaskbarBatteryWidget.GetDeviceGlyph(device.Category);
         using var iconFont = CreateFluentIconFont(18f);
-        using var iconBrush = new SolidBrush(isActive ? _accentColor : _fgColor);
-        var iconRect = new Rectangle(e.Bounds.Left + 12, e.Bounds.Top + 10, 28, 28);
+        using var iconBrush = new SolidBrush(isChecked ? _accentColor : _fgColor);
+        var iconRect = new Rectangle(e.Bounds.Left + 40, e.Bounds.Top + 11, 28, 28);
         g.DrawString(glyph, iconFont, iconBrush, iconRect);
 
-        // Device name (bold) + active badge
+        // Device name (bold) + protocol/pinned subtitle
         using var nameFont = new Font("Segoe UI", 9.8f, FontStyle.Bold);
         using var subFont = new Font("Segoe UI", 8.5f, FontStyle.Regular);
         using var fgBrush = new SolidBrush(_fgColor);
         using var mutedBrush = new SolidBrush(_mutedColor);
         using var accentBrush = new SolidBrush(_accentColor);
 
-        int textLeft = e.Bounds.Left + 46;
-        int textWidth = e.Bounds.Width - 56;
-        var nameRect = new Rectangle(textLeft, e.Bounds.Top + 6, textWidth, 20);
-        var subRect = new Rectangle(textLeft, e.Bounds.Top + 25, textWidth, 18);
+        int textLeft = e.Bounds.Left + 74;
+        int textWidth = e.Bounds.Width - 84;
+        var nameRect = new Rectangle(textLeft, e.Bounds.Top + 7, textWidth, 20);
+        var subRect = new Rectangle(textLeft, e.Bounds.Top + 26, textWidth, 18);
 
         using var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
         g.DrawString(device.Name, nameFont, fgBrush, nameRect, sf);
 
-        string subText = isActive
-            ? $"{device.ProviderDisplayName}  •  {_loc.Get("Devices_Active")}"
+        string subText = isChecked
+            ? $"{device.ProviderDisplayName}  •  {_loc.Get("Devices_Pinned")}"
             : device.ProviderDisplayName;
-        g.DrawString(subText, subFont, isActive ? accentBrush : mutedBrush, subRect, sf);
+        g.DrawString(subText, subFont, isChecked ? accentBrush : mutedBrush, subRect, sf);
+    }
+
+    private static GraphicsPath CreateRoundedRect(Rectangle bounds, int radius)
+    {
+        int d = radius * 2;
+        var path = new GraphicsPath();
+        path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
+        path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
+        path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+        path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
     }
 
     private static Font CreateFluentIconFont(float pixelSize)
@@ -333,19 +412,6 @@ public sealed class DevicesForm : Form
         }
 
         return new Font("Segoe UI Symbol", pixelSize, FontStyle.Regular, GraphicsUnit.Pixel);
-    }
-
-    private static bool IsLightAppTheme()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is int value && value == 1;
-        }
-        catch
-        {
-            return false;
-        }
     }
 
     protected override void Dispose(bool disposing)

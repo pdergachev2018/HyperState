@@ -11,10 +11,12 @@ using HyperState.Infrastructure.Diagnostics;
 namespace HyperState.Infrastructure.Bluetooth;
 
 /// <summary>
-/// Coordinates device selection, discovery, and MTA background polling across all registered <see cref="IBatteryProvider"/>s.
+/// Coordinates multi-device pinning, discovery, and MTA background polling across all registered <see cref="IBatteryProvider"/>s.
 /// </summary>
 public sealed class BatteryMonitorService
 {
+    public const int MaxPinnedDevices = 4;
+
     private readonly IReadOnlyDictionary<string, IBatteryProvider> _providersById;
     private readonly IReadOnlyList<IBatteryProvider> _orderedProviders;
     private readonly IDeviceDiscoveryService _discoveryService;
@@ -35,38 +37,63 @@ public sealed class BatteryMonitorService
         _discoveryService = discoveryService;
         _settingsStore = settingsStore;
         _logger = logger;
+
         Settings = _settingsStore.Load();
+        MigrateLegacySingleDeviceIfNeeded();
     }
 
-    public DeviceInfo? GetSelectedDevice()
+    public IReadOnlyList<DeviceInfo> GetPinnedDevices()
     {
-        if (!Settings.SelectedDeviceAddress.HasValue)
-            return null;
+        var result = new List<DeviceInfo>();
+        foreach (var entry in Settings.PinnedDevices.Take(MaxPinnedDevices))
+        {
+            if (entry.BluetoothAddress == 0)
+                continue;
 
-        string providerId = Settings.SelectedProviderId ?? _orderedProviders.First().Id;
-        string providerName = _providersById.TryGetValue(providerId, out var provider)
-            ? provider.DisplayName
-            : providerId;
+            string providerId = string.IsNullOrWhiteSpace(entry.ProviderId)
+                ? _orderedProviders.First().Id
+                : entry.ProviderId;
+            string providerName = _providersById.TryGetValue(providerId, out var provider)
+                ? provider.DisplayName
+                : providerId;
+            string name = string.IsNullOrWhiteSpace(entry.Name)
+                ? DeviceInfo.FormatAddress(entry.BluetoothAddress)
+                : entry.Name;
+            DeviceCategory category = entry.Category != DeviceCategory.Unknown
+                ? entry.Category
+                : DeviceCategoryDetector.FromName(name);
 
-        string name = string.IsNullOrWhiteSpace(Settings.SelectedDeviceName)
-            ? DeviceInfo.FormatAddress(Settings.SelectedDeviceAddress.Value)
-            : Settings.SelectedDeviceName;
+            result.Add(new DeviceInfo(entry.BluetoothAddress, name, providerId, providerName, category));
+        }
 
-        DeviceCategory category = Settings.SelectedDeviceCategory != DeviceCategory.Unknown
-            ? Settings.SelectedDeviceCategory
-            : DeviceCategoryDetector.FromName(name);
-
-        return new DeviceInfo(Settings.SelectedDeviceAddress.Value, name, providerId, providerName, category);
+        return result;
     }
 
-    public void SelectDevice(DeviceInfo device)
+    public void SetPinnedDevices(IEnumerable<DeviceInfo> devices)
     {
-        Settings.SelectedDeviceAddress = device.BluetoothAddress;
-        Settings.SelectedDeviceName = device.Name;
-        Settings.SelectedProviderId = device.ProviderId;
-        Settings.SelectedDeviceCategory = device.Category;
+        var unique = devices
+            .GroupBy(d => d.BluetoothAddress)
+            .Select(g => g.First())
+            .Take(MaxPinnedDevices)
+            .ToList();
+
+        Settings.PinnedDevices = unique.Select(d => new PinnedDeviceSetting
+        {
+            BluetoothAddress = d.BluetoothAddress,
+            Name = d.Name,
+            ProviderId = d.ProviderId,
+            Category = d.Category
+        }).ToList();
+
+        // Keep legacy fields synchronized with the primary device for clean forward/backward readability.
+        var primary = unique.FirstOrDefault();
+        Settings.SelectedDeviceAddress = primary?.BluetoothAddress;
+        Settings.SelectedDeviceName = primary?.Name;
+        Settings.SelectedProviderId = primary?.ProviderId;
+        Settings.SelectedDeviceCategory = primary?.Category ?? DeviceCategory.Headphones;
+
         _settingsStore.Save(Settings);
-        _logger.Info($"Selected device: '{device.Name}' ({device.FormattedAddress}) [{device.ProviderId}, {device.Category}]");
+        _logger.Info($"Updated pinned devices ({unique.Count}): {string.Join(", ", unique.Select(d => $"{d.Name} [{d.ProviderId}]"))}");
     }
 
     public void SaveSettings() => _settingsStore.Save(Settings);
@@ -76,33 +103,65 @@ public sealed class BatteryMonitorService
         var found = await _discoveryService.DiscoverAsync(TimeSpan.FromSeconds(4), cancellationToken);
         DiscoveredDevices = found;
 
-        // Auto-select the highest-priority discovered device when no device has been configured yet.
-        if (!Settings.SelectedDeviceAddress.HasValue && found.Count > 0)
+        // First-run convenience: auto-pin the highest-priority discovered device when none are configured yet.
+        if (Settings.PinnedDevices.Count == 0 && found.Count > 0)
         {
-            SelectDevice(found[0]);
+            SetPinnedDevices(new[] { found[0] });
         }
 
         return found;
     }
 
-    public async Task<PollResult> PollCurrentDeviceAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeviceBatteryStatus>> PollPinnedDevicesAsync(CancellationToken cancellationToken)
     {
-        // First-run convenience: auto-discover if no device is saved yet.
-        if (!Settings.SelectedDeviceAddress.HasValue)
+        if (Settings.PinnedDevices.Count == 0)
         {
             await ScanDevicesAsync(cancellationToken);
         }
 
-        var selected = GetSelectedDevice();
-        if (selected is null)
-            return PollResult.Failure(PollErrorKind.NoDeviceSelected);
+        var pinned = GetPinnedDevices();
+        if (pinned.Count == 0)
+            return Array.Empty<DeviceBatteryStatus>();
 
-        if (!_providersById.TryGetValue(selected.ProviderId, out var provider))
+        var statuses = new List<DeviceBatteryStatus>(pinned.Count);
+        foreach (var device in pinned)
         {
-            provider = _orderedProviders.First();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!_providersById.TryGetValue(device.ProviderId, out var provider))
+            {
+                provider = _orderedProviders.First();
+            }
+
+            // Run WinRT BLE / HID calls strictly on an MTA threadpool thread, sequentially to avoid BLE radio contention.
+            var result = await Task.Run(() => provider.ReadBatteryAsync(device.BluetoothAddress, cancellationToken), cancellationToken);
+            statuses.Add(new DeviceBatteryStatus(device, result));
         }
 
-        // Run WinRT BLE calls strictly on an MTA threadpool thread, never on WinForms STA.
-        return await Task.Run(() => provider.ReadBatteryAsync(selected.BluetoothAddress, cancellationToken), cancellationToken);
+        return statuses;
+    }
+
+    private void MigrateLegacySingleDeviceIfNeeded()
+    {
+        if (Settings.PinnedDevices.Count > 0 || !Settings.SelectedDeviceAddress.HasValue)
+            return;
+
+        string name = string.IsNullOrWhiteSpace(Settings.SelectedDeviceName)
+            ? DeviceInfo.FormatAddress(Settings.SelectedDeviceAddress.Value)
+            : Settings.SelectedDeviceName;
+        string providerId = Settings.SelectedProviderId ?? _orderedProviders.First().Id;
+        DeviceCategory category = Settings.SelectedDeviceCategory != DeviceCategory.Unknown
+            ? Settings.SelectedDeviceCategory
+            : DeviceCategoryDetector.FromName(name);
+
+        Settings.PinnedDevices.Add(new PinnedDeviceSetting
+        {
+            BluetoothAddress = Settings.SelectedDeviceAddress.Value,
+            Name = name,
+            ProviderId = providerId,
+            Category = category
+        });
+        _settingsStore.Save(Settings);
+        _logger.Info($"Migrated v1.0 device '{name}' into PinnedDevices.");
     }
 }

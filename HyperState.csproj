@@ -13,7 +13,7 @@
     <ApplicationIcon>Assets\HyperState.ico</ApplicationIcon>
     <NeutralResourcesLanguage>en</NeutralResourcesLanguage>
 
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>HyperState</Product>
     <Authors>Pavlo Dergachov</Authors>
     <RepositoryUrl>https://github.com/pdergachev2018/HyperState</RepositoryUrl>

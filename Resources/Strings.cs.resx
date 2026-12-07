@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Aktivní</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Připnuto</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Použít</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} má {1}%. Brzy nabijte.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Zaškrtněte až 4 bezdrátová zařízení pro hlavní panel:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Nízký stav baterie</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Upozornění na nízkou baterii (≤ 15%)</value>
+  </data>
 </root>

@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Active</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} is at {1}%. Please recharge soon.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Check up to 4 wireless devices to display on the taskbar:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Low Battery</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Low battery alert (≤ 15%)</value>
+  </data>
 </root>

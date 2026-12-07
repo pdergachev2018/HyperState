@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>使用中</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>ピン留め</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0} の残量が {1}% です。充電してください。</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>タスクバーに表示するデバイスを最大 4 台まで選択してください:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>バッテリー残量低下</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>バッテリー低下通知 (15% 以下)</value>
+  </data>
 </root>

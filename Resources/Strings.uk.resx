@@ -120,4 +120,22 @@
   <data name="Devices_Active" xml:space="preserve">
     <value>Активний</value>
   </data>
+  <data name="Devices_Pinned" xml:space="preserve">
+    <value>Закріплено</value>
+  </data>
+  <data name="Devices_Apply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="Notify_LowBatteryBody" xml:space="preserve">
+    <value>{0}: залишилось {1}%. Підключіть зарядку.</value>
+  </data>
+  <data name="Devices_HintMulti" xml:space="preserve">
+    <value>Позначте до 4 бездротових пристроїв для панелі завдань:</value>
+  </data>
+  <data name="Notify_LowBatteryTitle" xml:space="preserve">
+    <value>Низький заряд батареї</value>
+  </data>
+  <data name="Menu_LowBatteryAlert" xml:space="preserve">
+    <value>Сповіщення про низький заряд (≤ 15%)</value>
+  </data>
 </root>

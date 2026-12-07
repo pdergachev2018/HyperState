@@ -11,13 +11,14 @@ Built with **.NET 8** and native Windows APIs (WinRT Bluetooth LE/Classic, Windo
 
 ## Features
 
-- **Native Windows 11 Taskbar Widget:** Uses `Segoe Fluent Icons` + `Segoe UI Variable Text` rendered with per-pixel alpha (`UpdateLayeredWindow`) directly inside `Shell_TrayWnd`, automatically adapting to Light/Dark taskbar themes, DPI scaling, Start menu, Search, Quick Settings, and fullscreen apps.
-- **Automatic Device-Type Icons:** Automatically renders the matching native Fluent icon based on BLE GAP Appearance, Bluetooth Class of Device, Windows PnP categories, HID++ type, or device name (`Headphones`, `Keyboard`, `Mouse`, `Gamepad`, `Speaker`, `Pen`, `Bluetooth`).
-- **Color-Coded Charge & Charging Indicator:**
+- **Native Windows 11 Taskbar Widget & Menu:** Uses `Segoe Fluent Icons` + `Segoe UI Variable Text` rendered with per-pixel alpha (`UpdateLayeredWindow`) directly inside `Shell_TrayWnd`, plus a Dark/Light themed context menu — automatically adapting to Windows themes, DPI scaling, Start menu, Search, Quick Settings, sleep/resume, and fullscreen apps.
+- **Multi-Device Taskbar View:** Pin up to **4 wireless devices** side-by-side (e.g., headset + mouse + keyboard + gamepad), each with its own automatic native Fluent icon (`Headphones`, `Keyboard`, `Mouse`, `Gamepad`, `Speaker`, `Pen`, `Bluetooth`).
+- **Color-Coded Charge, Charging Bolt & Low-Battery Alerts:**
   - White/Dark digits at `>= 50%`
   - **Yellow** digits at `< 50%`
   - **Red** digits at `< 25%`
   - Green charging bolt (`⚡`) beside the device icon while plugged in and connected
+  - Native Windows **low-battery notification (`<= 15%`)** so your headset doesn't die mid-game when the taskbar is hidden (toggleable in Settings)
 - **Universal Pluggable Architecture (`IBatteryProvider`):**
   - **JieLi RCSP BLE (`0xAE00` / `0x05D6`)** — tested on **HATOR Hypergang 3 Wireless** (works even while audio runs over the 2.4 GHz USB dongle, since BLE remains active and unbonded; detects charging via the `0xC2` status packet).
   - **Windows Bluetooth Classic & PnP (`DEVPKEY_Bluetooth_Battery`)** — supports paired Bluetooth headsets (HFP), keyboards, mice, gamepads, and speakers that report battery to Windows.
@@ -73,15 +74,17 @@ Run the release script:
 
 ```powershell
 # Framework-dependent (small ~2 MB build; requires .NET 8 Desktop Runtime)
-.\scripts\build-release.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.1.0
 
 # Self-contained (bundles .NET 8 runtime)
-.\scripts\build-release.ps1 -Version 1.0.0 -SelfContained
+powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.1.0 -SelfContained
 ```
 
 Output artifacts in `.\dist\`:
-- `HyperState-v1.0.0-win-x64-portable.zip`
-- `HyperState-v1.0.0-Setup.exe` *(multi-language wizard with destination folder picker, app language selection, and optional Windows startup)*
+- `HyperState-v1.1.0-win-x64-portable.zip`
+- `HyperState-v1.1.0-Setup.exe` *(multi-language wizard with destination folder picker, app language selection, and optional Windows startup)*
+
+Pushing a version tag (e.g. `git tag v1.1.0 && git push origin v1.1.0`) also triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build and publish both artifacts automatically to GitHub Releases.
 
 ---
 
